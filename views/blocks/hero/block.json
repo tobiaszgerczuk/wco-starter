@@ -49,11 +49,27 @@
         "label": "Obraz tła"
       },
       {
+        "attr": "hero_background_image_mobile",
+        "type": "image",
+        "label": "Obraz tła na telefon (opcjonalnie, do 767 px)",
+        "showWhen": "hero_background_image"
+      },
+      {
         "attr": "hero_overlay",
         "type": "range",
         "label": "Przyciemnienie (%)",
         "min": 0,
         "max": 90,
+        "showWhen": "hero_background_image"
+      },
+      {
+        "attr": "hero_effect",
+        "type": "select",
+        "label": "Efekt tła",
+        "options": {
+          "none": "Brak",
+          "zoom": "Powolne przybliżanie zdjęcia (zapętlone)"
+        },
         "showWhen": "hero_background_image"
       }
     ]
@@ -70,9 +86,16 @@
     "hero_background_image": {
       "type": "number"
     },
+    "hero_background_image_mobile": {
+      "type": "number"
+    },
     "hero_overlay": {
       "type": "number",
       "default": 40
+    },
+    "hero_effect": {
+      "type": "string",
+      "default": "none"
     }
   }
 }

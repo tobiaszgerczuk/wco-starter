@@ -1,8 +1,14 @@
 {% set has_bg = fields.hero_background_image ? true : false %}
-<section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ section_classes }} block-hero--h-{{ fields.hero_min_height|default('auto') }}{{ has_bg ? ' block-hero--has-bg' : '' }}"{% if section_style %} style="{{ section_style }}"{% endif %}>
+{% set has_mobile_bg = has_bg and fields.hero_background_image_mobile %}
+<section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ section_classes }} block-hero--h-{{ fields.hero_min_height|default('auto') }}{{ has_bg ? ' block-hero--has-bg' : '' }}{{ has_mobile_bg ? ' block-hero--has-mobile-bg' : '' }}{{ has_bg and fields.hero_effect == 'zoom' ? ' block-hero--fx-zoom' : '' }}"{% if section_style %} style="{{ section_style }}"{% endif %}>
   {% if has_bg %}
     <div class="block-hero__bg" aria-hidden="true">
-      {{ wco_image(fields.hero_background_image, { size: 'full', class: 'block-hero__bg-image', loading: 'eager' })|raw }}
+      {{ wco_image(fields.hero_background_image, {
+        size: 'full',
+        class: 'block-hero__bg-image',
+        loading: 'eager',
+        art: has_mobile_bg ? [{ image: fields.hero_background_image_mobile, media: '(max-width: 767px)', size: 'large' }] : []
+      })|raw }}
       <span class="block-hero__overlay" style="opacity: {{ (fields.hero_overlay|default(40)) / 100 }}"></span>
     </div>
   {% endif %}
