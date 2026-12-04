@@ -178,6 +178,11 @@ class Media
             return '<picture>' . $imgTag . '</picture>';
         }
 
+        // Eager images already carry srcset on every source: no lazy wrapper, otherwise _lazy.scss keeps them hidden.
+        if (!$isLazy) {
+            return '<picture>' . $sources . $imgTag . '</picture>';
+        }
+
         return '<picture class="wco-lazy-media" data-format-lazy="true">' . $sources . $imgTag . '</picture>';
     }
 
