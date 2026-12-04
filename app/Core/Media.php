@@ -71,6 +71,8 @@ class Media
                 'height' => null,
                 'placeholder' => null,
                 'preload' => false,
+                // Art direction: [['image' => id, 'media' => '(max-width: 767px)', 'size' => 'large'], ...]
+                'art' => [],
             ],
             $args
         );
@@ -99,6 +101,7 @@ class Media
 
         $payload['srcset'] = trim($srcset);
         $payload['sizes'] = $options['sizes'];
+        $payload['art'] = self::art_sources((array) $options['art']);
 
         return self::render_picture_tag($payload, (bool) $options['preload']);
     }
@@ -147,11 +150,33 @@ class Media
         $webpSource = self::format_source($payload['srcset'], $payload['src'], 'webp');
         $avifSource = self::format_source($payload['srcset'], $payload['src'], 'avif');
 
-        if (!$isLazy && !$webpSource && !$avifSource) {
+        if (!$isLazy && !$webpSource && !$avifSource && empty($payload['art'])) {
             return '<picture>' . $imgTag . '</picture>';
         }
 
+        // Art-direction sources (e.g. a separate mobile photo) go first so they win over format-only sources.
         $sources = '';
+        foreach ($payload['art'] ?? [] as $art) {
+            foreach ([
+                ['image/avif', self::format_source($art['srcset'], $art['src'], 'avif')],
+                ['image/webp', self::format_source($art['srcset'], $art['src'], 'webp')],
+                ['', $art['srcset'] ?: $art['src']],
+            ] as [$type, $set]) {
+                if (!$set) {
+                    continue;
+                }
+                $attrs = ['media' => $art['media']];
+                if ($type) {
+                    $attrs['type'] = $type;
+                }
+                $attrs[$isLazy ? 'data-srcset' : 'srcset'] = $set;
+                if ($imgAttr['sizes']) {
+                    $attrs['sizes'] = $imgAttr['sizes'];
+                }
+                $sources .= '<source' . self::html_attributes($attrs) . '>';
+            }
+        }
+
         foreach ([
             ['type' => 'image/avif', 'payload' => $avifSource],
             ['type' => 'image/webp', 'payload' => $webpSource],
@@ -184,6 +209,25 @@ class Media
         }
 
         return '<picture class="wco-lazy-media" data-format-lazy="true">' . $sources . $imgTag . '</picture>';
+    }
+
+    /**
+     * Normalises art-direction entries into [media, src, srcset]; entries without a valid image are dropped.
+     */
+    private static function art_sources(array $entries): array
+    {
+        $out = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry) || empty($entry['image']) || empty($entry['media'])) {
+                continue;
+            }
+            $payload = self::normalize_image($entry['image'], (string) ($entry['size'] ?? 'large'));
+            if (!$payload || !$payload['src']) {
+                continue;
+            }
+            $out[] = ['media' => (string) $entry['media'], 'src' => $payload['src'], 'srcset' => (string) $payload['srcset']];
+        }
+        return $out;
     }
 
     private static function format_source(string $srcset, string $base, string $format): string
