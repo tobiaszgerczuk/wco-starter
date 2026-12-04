@@ -49,6 +49,12 @@
         "label": "Obraz tła"
       },
       {
+        "attr": "hero_background_image_mobile",
+        "type": "image",
+        "label": "Obraz tła na telefon (opcjonalnie, do 767 px)",
+        "showWhen": "hero_background_image"
+      },
+      {
         "attr": "hero_overlay",
         "type": "range",
         "label": "Przyciemnienie (%)",
@@ -68,6 +74,9 @@
       "default": "right"
     },
     "hero_background_image": {
+      "type": "number"
+    },
+    "hero_background_image_mobile": {
       "type": "number"
     },
     "hero_overlay": {
