@@ -116,7 +116,9 @@ final class SqlExporter
             return '0x' . bin2hex($v);
         }
 
-        return "'" . $wpdb->_real_escape($v) . "'";
+        // _real_escape()/esc_sql() replace "%" with a per-site placeholder hash (meant for $wpdb->prepare);
+        // written to a file that hash would land in the target database, so strip it back to "%".
+        return "'" . $wpdb->remove_placeholder_escape($wpdb->_real_escape($v)) . "'";
     }
 
     /** @param callable(string):void $out */
@@ -180,10 +182,11 @@ final class SqlExporter
         global $wpdb;
 
         $p = $wpdb->prefix;
-        $types = implode(',', array_map(static fn ($t) => "'" . esc_sql($t) . "'", self::POST_TYPES));
+        $esc = static fn (string $s): string => $wpdb->remove_placeholder_escape(esc_sql($s));
+        $types = implode(',', array_map(static fn ($t) => "'" . $esc($t) . "'", self::POST_TYPES));
         $posts_where = "post_type IN ($types) AND post_status NOT IN ('trash','auto-draft')";
         $post_ids = "SELECT ID FROM {$p}posts WHERE $posts_where";
-        $options_where = '(' . implode(' OR ', array_map(static fn ($pat) => "option_name LIKE '" . esc_sql($pat) . "'", self::OPTION_PATTERNS)) . ')';
+        $options_where = '(' . implode(' OR ', array_map(static fn ($pat) => "option_name LIKE '" . $esc($pat) . "'", self::OPTION_PATTERNS)) . ')';
 
         $out("-- Removes what this snapshot owns, then loads it. Users, orders and customers are untouched.\n");
         $out("DELETE tr FROM `{$p}term_relationships` tr JOIN `{$p}posts` po ON po.ID = tr.object_id WHERE po.post_type IN ($types);\n");
