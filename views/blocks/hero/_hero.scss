@@ -45,3 +45,21 @@
     :is(h1, h2, h3, p) { color: inherit; }
   }
 }
+
+// Optional "zoom" effect: the background photo slowly zooms in and out, looping forever.
+.block-hero--fx-zoom .block-hero__bg picture,
+.block-hero--fx-zoom .block-hero__bg > img {
+  animation: hero-zoom 10s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-hero--fx-zoom .block-hero__bg picture,
+  .block-hero--fx-zoom .block-hero__bg > img { animation: none; }
+}

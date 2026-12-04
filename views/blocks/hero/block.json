@@ -61,6 +61,16 @@
         "min": 0,
         "max": 90,
         "showWhen": "hero_background_image"
+      },
+      {
+        "attr": "hero_effect",
+        "type": "select",
+        "label": "Efekt tła",
+        "options": {
+          "none": "Brak",
+          "zoom": "Powolne przybliżanie zdjęcia (zapętlone)"
+        },
+        "showWhen": "hero_background_image"
       }
     ]
   },
@@ -82,6 +92,10 @@
     "hero_overlay": {
       "type": "number",
       "default": 40
+    },
+    "hero_effect": {
+      "type": "string",
+      "default": "none"
     }
   }
 }
