@@ -39,3 +39,12 @@
     }
   }
 }
+// Agency credit: "Realizacja: MADE IT" logo linking to web.made-it.pl (white logo, dark footer)
+.site-footer__credit {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  a { display: inline-flex; align-items: center; opacity: .9; transition: opacity .2s, transform .2s;
+    &:hover { opacity: 1; transform: translateY(-1px); } }
+  img { height: 24px; width: auto; display: block; }
+}
