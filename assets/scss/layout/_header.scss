@@ -52,28 +52,38 @@
     z-index: 1101;
     width: 28px;
     height: 24px;
+    padding: 0;
     background: none;
     border: 0;
     cursor: pointer;
 
+    // The button itself is the close control: on open the outer lines slide to
+    // the middle, then turn into an X; closing runs the same steps backwards.
     span {
       position: absolute;
       left: 0;
       right: 0;
       height: 2px;
       background: #000;
-      transition: transform .2s ease, opacity .2s ease, top .2s ease;
+      transition: top .18s ease .18s, transform .18s ease, opacity .1s ease .18s;
     }
 
     span:nth-child(1) { top: 4px; }
     span:nth-child(2) { top: 11px; }
     span:nth-child(3) { top: 18px; }
 
+    &.is-open span {
+      transition: top .18s ease, transform .18s ease .18s, opacity .1s ease;
+    }
+
     &.is-open span:nth-child(1) {
       top: 11px;
       transform: rotate(45deg);
     }
-    &.is-open span:nth-child(2) { opacity: 0; }
+    &.is-open span:nth-child(2) {
+      opacity: 0;
+      transition: opacity .1s ease;
+    }
     &.is-open span:nth-child(3) {
       top: 11px;
       transform: rotate(-45deg);
@@ -92,10 +102,6 @@
       gap: 16px;
       font-size: 1rem;
       transition: font-size 0.3s ease;
-    }
-
-    .menu-close {
-      display: none;
     }
   }
 
@@ -136,20 +142,6 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, .1);
       overflow-y: auto;
 
-      .menu-close {
-        display: inline-flex;
-        position: absolute;
-        top: 20px;
-        right: 20px;
-        width: 36px;
-        height: 36px;
-        align-items: center;
-        justify-content: center;
-        border-radius: 999px;
-        background: rgba(0, 0, 0, .04);
-        color: #111;
-        font-size: 1.4rem;
-      }
 
       .menu-list {
         position: relative;
@@ -190,4 +182,9 @@
 .header-no-shrink .site-header {
   &.is-scrolled .header-inner { min-height: 80px; }
   &.is-scrolled .brand img { height: var(--logo-height, 40px); }
+}
+
+// Mobile panel open: the page behind it does not scroll.
+@include mobile {
+  html.is-menu-open { overflow: hidden; }
 }
